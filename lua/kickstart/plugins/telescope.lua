@@ -5,6 +5,17 @@
 --
 -- Use the `dependencies` key to specify the dependencies of a particular plugin
 
+local function find_git_root_or_cwd()
+  local cwd = vim.uv.cwd()
+  local dot_git_path = vim.fn.finddir(".git", ".;") -- .; means upward search until root
+  if dot_git_path == "" then
+    dot_git_path = cwd
+  else
+    dot_git_path = vim.fn.fnamemodify(dot_git_path, ":h") -- :h = head = remove .git
+  end
+  return dot_git_path
+end
+
 ---@module 'lazy'
 ---@type LazySpec
 return {
@@ -71,6 +82,15 @@ return {
         --   },
         -- },
         -- pickers = {}
+        defaults = {
+          path_display= {"truncate"}, -- :help telescope.setup()
+          file_ignore_patterns = { '%.o', '%.d', },
+        },
+        pickers = {
+          git_files = {
+            recurse_submodules = true,
+          }
+        },
         extensions = {
           ['ui-select'] = { require('telescope.themes').get_dropdown() },
         },
@@ -87,12 +107,25 @@ return {
       vim.keymap.set('n', '<leader>sf', builtin.find_files, { desc = '[S]earch [F]iles' })
       vim.keymap.set('n', '<leader>ss', builtin.builtin, { desc = '[S]earch [S]elect Telescope' })
       vim.keymap.set({ 'n', 'v' }, '<leader>sw', builtin.grep_string, { desc = '[S]earch current [W]ord' })
-      vim.keymap.set('n', '<leader>sg', builtin.live_grep, { desc = '[S]earch by [G]rep' })
       vim.keymap.set('n', '<leader>sd', builtin.diagnostics, { desc = '[S]earch [D]iagnostics' })
       vim.keymap.set('n', '<leader>sr', builtin.resume, { desc = '[S]earch [R]esume' })
       vim.keymap.set('n', '<leader>s.', builtin.oldfiles, { desc = '[S]earch Recent Files ("." for repeat)' })
       vim.keymap.set('n', '<leader>sc', builtin.commands, { desc = '[S]earch [C]ommands' })
       vim.keymap.set('n', '<leader><leader>', builtin.buffers, { desc = '[ ] Find existing buffers' })
+      vim.keymap.set('n', '<leader>sg', builtin.git_files, { desc = '[S]earch by [G]it' })
+      vim.keymap.set('n', '<leader>sl', function()
+        -- lambda function because find_git_root should be called at the moment of invocation, not when this file is read
+        builtin.live_grep({ cwd = find_git_root_or_cwd(), })
+      end, { desc = '[S]earch by [L]ive grep' })
+      vim.keymap.set('n', '<leader>sP', function()
+        builtin.live_grep({ cwd = find_git_root_or_cwd(), type_filter = "py" })
+      end, { desc = '[S]earch by [P]ython file by live grep' })
+      vim.keymap.set('n', '<leader>sV', function()
+        builtin.live_grep({ cwd = find_git_root_or_cwd(), type_filter = "vhdl", additional_args = {"--type", "verilog"} })
+      end, { desc = '[S]earch by [V]hdl or verilog file by live grep' })
+      vim.keymap.set('n', '<leader>sC', function()
+        builtin.live_grep({ cwd = find_git_root_or_cwd(), type_filter = "c" })
+      end, { desc = '[S]earch by [C]/C++ file by live grep' })
 
       -- This runs on LSP attach per buffer (see main LSP attach function in 'neovim/nvim-lspconfig' config for more info,
       -- it is better explained there). This allows easily switching between pickers if you prefer using something else!

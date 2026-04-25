@@ -69,4 +69,7 @@ vim.o.scrolloff = 10
 -- See `:help 'confirm'`
 vim.o.confirm = true
 
+-- Write buffers when calling external programs
+vim.o.autowrite = true
+
 -- vim: ts=2 sts=2 sw=2 et
