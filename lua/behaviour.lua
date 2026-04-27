@@ -2,7 +2,7 @@ local function setup()
 vim.o.cindent = true
 vim.o.cinoptions = 'f0,{1s,N-2s,(0,>2s,n-s,^-s,e-s'
 
-vim.o.wildmode = 'longest,list:lastused'
+vim.o.wildmode = 'longest,list:lastused,full'
 vim.o.completeopt = 'fuzzy,menuone,preview'
 
 vim.o.swapfile = true
