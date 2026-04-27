@@ -15,6 +15,7 @@ return {
   { 'farmergreg/vim-lastplace' },
   { 'nvim-treesitter/nvim-treesitter-textobjects' },
   { 'dcharbon/vim-flatbuffers' },
+  { 's1n7ax/nvim-window-picker' },
   { 'HawkinsT/pathfinder.nvim' },
   --{ 'github/copilot.vim' },
   --{ 'folke/sidekick.nvim' },
